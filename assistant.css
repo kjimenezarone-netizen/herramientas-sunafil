@@ -1,0 +1,14 @@
+/* Asistente SUNAFIL — independiente del motor del Lector */
+#sunafil-assistant{position:fixed;right:18px;bottom:100px;z-index:35;display:flex;align-items:flex-end;gap:8px;font-family:Arial,sans-serif;pointer-events:none;max-width:calc(100vw - 36px)}
+#sunafil-assistant[hidden],#sunafil-assistant [hidden]{display:none!important}
+#sunafil-assistant .assistant-bubble{width:260px;max-width:calc(100vw - 145px);padding:14px;background:#fff;border:1px solid #cbd5e1;border-top:3px solid #c71926;border-radius:14px;box-shadow:0 6px 24px #00336622;pointer-events:auto}
+#sunafil-assistant .assistant-header{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#003366;font-size:13px}
+#assistant-close{border:0;border-radius:50%;background:#eef2f7;color:#003366;width:30px;height:30px;cursor:pointer;font-size:20px}
+#assistant-message{font-size:13px;line-height:1.5;color:#334155;margin:8px 0}
+#sunafil-assistant small{font-size:10px;color:#64748b}
+#assistant-mascot{width:120px;height:120px;flex:none;background:transparent;border:0;padding:0;cursor:pointer;pointer-events:auto}
+#assistant-image{width:100%;height:100%;object-fit:contain;display:block}
+#sunafil-assistant.assistant-minimized #assistant-mascot{width:58px;height:58px}
+#sunafil-assistant button:focus-visible{outline:2px solid #003366;outline-offset:3px}
+@media(max-width:640px){#sunafil-assistant{right:8px;bottom:100px;max-width:calc(100vw - 16px)}#assistant-mascot{width:80px;height:80px}#sunafil-assistant .assistant-bubble{max-width:calc(100vw - 110px);padding:10px}#assistant-message{font-size:12px}}
+@media print{#sunafil-assistant{display:none!important}}

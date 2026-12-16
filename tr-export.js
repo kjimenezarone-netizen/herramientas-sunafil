@@ -5,6 +5,7 @@ const TRExport = {
         ExportFile.cancel('TR');
         this.snapshot = null;
         document.getElementById('tr-export-status').textContent = '';
+        globalThis.LectorAssistant?.invalidateExport('TR');
         this.syncDownloadControls();
     },
     syncDownloadControls() {
@@ -132,6 +133,7 @@ const TRExport = {
         const { analysis, people, context } = snapshot;
 
         this.busy = true;
+        globalThis.LectorAssistant?.event('TR', 'exporting');
         this.syncDownloadControls();
 
         status.textContent = 'Preparando el Excel…';
@@ -166,10 +168,12 @@ const TRExport = {
             );
 
             status.textContent = 'Excel descargado: ' + finalName;
+            globalThis.LectorAssistant?.event('TR', 'exported');
 
         } catch (error) {
             if (snapshot === this.snapshot) {
                 status.textContent = error.message;
+                globalThis.LectorAssistant?.event('TR', error.name === 'AbortError' ? 'cancel' : 'exportError');
             }
         } finally {
             this.busy = false;

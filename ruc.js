@@ -183,6 +183,7 @@ if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded
         if (!files.length) return status('Seleccione uno o varios archivos (ZIP o TXT).');
         const processingOffice = AppState.intendencia;
         busy = true;
+        globalThis.LectorAssistant?.event('RUC', 'processing');
         el('ruc-load').disabled = true; el('ruc-cancel').disabled = false; el('ruc-files').disabled = true;
         const request = ++generation;
         const retained = model.records.length ? ' Se conserva la consulta anterior.' : '';
@@ -206,6 +207,7 @@ if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded
                 const reason = incoming.sources.length ? 'No se encontraron registros después del encabezado.'
                     : 'No se procesó ningún TXT. Revise las observaciones antes de reintentar.';
                 status(reason + retained);
+                globalThis.LectorAssistant?.event('RUC', 'error');
                 return;
             }
             model = incoming;
@@ -220,9 +222,11 @@ if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded
             el('ruc-export-status').textContent = '';
             SheetsAPI.event('VISUALIZACIÓN', metadata);
             status('Carga finalizada: ' + model.sources.length + ' TXT procesados y ' + result.issueCount + ' observaciones.');
+            globalThis.LectorAssistant?.event('RUC', result.issueCount ? 'warningResults' : 'success');
         } catch (error) {
             if (request !== generation) return;
             status(error.message + retained);
+            globalThis.LectorAssistant?.event('RUC', error.name === 'AbortError' ? 'cancel' : 'error');
             if (error.name !== 'AbortError') {
                 SheetsAPI.event(error.code === 'FORMAT' ? 'FORMATO_DESCONOCIDO' : 'ERROR', { intendencia: processingOffice, modulo: 'RUC' });
             }
@@ -266,9 +270,13 @@ if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded
         status('Consulta RUC finalizada. Puede cargar nuevos archivos.');
     }
     document.addEventListener('lector:reset', clearWorkspace);
+    el('ruc-files').addEventListener('change', () => { globalThis.LectorAssistant?.event('RUC', 'selection'); });
     el('ruc-reset-all').addEventListener('click', () => {
         if (busy || (!model.records.length && !model.sources.length)) return;
-        if (window.confirm('¿Finalizar esta consulta RUC y limpiar los registros, filtros y fichas?')) clearWorkspace();
+        if (window.confirm('¿Finalizar esta consulta RUC y limpiar los registros, filtros y fichas?')) {
+            clearWorkspace();
+            globalThis.LectorAssistant?.event('RUC', 'farewell');
+        }
     });
     el('ruc-cancel').addEventListener('click', () => {
         if (!busy) return;
@@ -314,6 +322,7 @@ if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded
             filter: el('ruc-filter').selectedOptions[0].textContent
         };
         exporting = true;
+        globalThis.LectorAssistant?.event('RUC', 'exporting');
         el('ruc-load').disabled = true;
         feedback.textContent = 'Preparando el Excel…';
         render();
@@ -326,8 +335,12 @@ if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded
                 archivos: new Set(records.map(record => record.source.zipId)).size
             });
             feedback.textContent = 'Excel generado: ' + records.length + ' registros.';
+            globalThis.LectorAssistant?.event('RUC', 'exported');
         } catch (error) {
-            if (request === generation) feedback.textContent = error.message;
+            if (request === generation) {
+                feedback.textContent = error.message;
+                globalThis.LectorAssistant?.event('RUC', error.name === 'AbortError' ? 'cancel' : 'exportError');
+            }
         } finally {
             if (request === generation) {
                 exporting = false;

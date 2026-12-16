@@ -14,7 +14,10 @@ const template = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const modules = [
     'report-schema.js', 'file-parser.js', 'processing-engine.js', 'processing-client.js', 'processing-worker.js',
     'tr-analysis.js', 'tr-filters.js', 'tr-export.js', 'export-file.js', 'export-worker.js', 'workbook.js',
-    'script.js', 'ruc.js', 'sheets-api.js', 'style.css', 'img/sunafil-logo.png', 'img/Logotipo.png'
+    'script.js', 'ruc.js', 'sheets-api.js', 'style.css', 'img/sunafil-logo.png', 'img/Logotipo.png',
+    'assistant.js', 'assistant.css', 'img/asistente-sunafil.png',
+    'img/asistente-saludo.gif', 'img/asistente-procesando.gif', 'img/asistente-exito.gif',
+    'img/asistente-alerta.gif', 'img/asistente-despedida.gif'
 ];
 const vendor = {
     'jszip.min.js': 'jszip/dist/jszip.min.js',

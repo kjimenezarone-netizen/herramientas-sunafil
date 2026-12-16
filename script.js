@@ -95,6 +95,7 @@ const UI = {
         document.getElementById('session-context').classList.toggle('hidden', pageId === 'dashboard');
         const target = document.getElementById(`page-${pageId}`);
         if (target) target.classList.remove('hidden');
+        globalThis.LectorAssistant?.navigation();
     },
     requireIntendencia() {
         if (AppState.intendencia) return true;
@@ -120,6 +121,7 @@ const UI = {
         } else {
             zone.classList.add('opacity-30', 'pointer-events-none');
         }
+        globalThis.LectorAssistant?.navigation();
     },
     updateFileStatus() {
         const fileInput = document.getElementById('file_input');
@@ -166,6 +168,7 @@ const UI = {
                     : `${count} archivos listos: ${files.map(f => f.name).join(' + ')}`;
             }
         }
+        globalThis.LectorAssistant?.event('TR', 'selection');
     },
     resetFileSelection() {
         // Libera la selección del input sin alterar tablas, datasets ni exportaciones.
@@ -185,11 +188,13 @@ const UI = {
             event.stopPropagation();
         }
         UI.resetFileSelection();
+        globalThis.LectorAssistant?.event('TR', 'selection');
     },
     resetWorkspaceTR() {
         if (AppState.trBusy) return;
         if (!window.confirm('¿Finalizar esta consulta? Se borrarán los resultados, filtros, fichas y vistas del lector TR. Sus archivos TXT y los Excel descargados no se modifican.')) return;
         UI.clearWorkspaceTR();
+        globalThis.LectorAssistant?.event('TR', 'farewell');
     },
     clearWorkspaceTR({ keepSelection = false } = {}) {
         AppState.trGeneration++;
@@ -234,6 +239,7 @@ const UI = {
             : 'Consulta finalizada. Puede cargar un nuevo reporte.';
         document.getElementById('tr-reset-all').disabled = true;
         document.getElementById('tr-reset-all-bottom').disabled = true;
+        globalThis.LectorAssistant?.event('TR', 'selection');
     },
     renderInfoBox(data) {
         const container = document.getElementById('company_list');
@@ -392,6 +398,7 @@ const Core = {
         const processingOffice = AppState.intendencia;
         const request = ++AppState.trGeneration;
         AppState.trBusy = true;
+        globalThis.LectorAssistant?.event('TR', 'processing');
         document.getElementById('file_input').disabled = true;
         document.getElementById('btn_process_data').disabled = true;
         document.getElementById('tr-reset-all').disabled = true;
@@ -456,6 +463,7 @@ const Core = {
             UI.resetFileSelection(); // Solo al terminar correctamente. Mantener TRView y AppState.
             const warnings = analysis.schemaIssues.map(issue => issue.message).join(' ');
             document.getElementById('tr-processing-status').textContent = 'Carga finalizada. ' + (warnings || 'Revise los resultados o seleccione nuevos TXT.');
+            globalThis.LectorAssistant?.event('TR', warnings ? 'warningResults' : 'success');
 
             Dashboard.registrarEnDrive('VISUALIZACIÓN', {
                 intendencia: processingOffice,
@@ -467,6 +475,7 @@ const Core = {
         } catch (error) {
             if (request !== AppState.trGeneration) return;
             document.getElementById('tr-processing-status').textContent = error.message;
+            globalThis.LectorAssistant?.event('TR', error.name === 'AbortError' ? 'cancel' : 'error');
             if (error.name !== 'AbortError') {
                 Utils.showToast('Error al procesar: ' + error.message);
                 Dashboard.registrarEnDrive(error.code === 'FORMAT' ? 'FORMATO_DESCONOCIDO' : 'ERROR', {
